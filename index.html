@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    <title>⚖️ DrakeCourt | Суд Штата Дрейк</title>
+    <style>
+        :root {
+            --bg: #1a1410; --panel: #231e18; --border: #3d3020; --text: #d4c5b2;
+            --gold: #c9a040; --red: #8b2a2a; --green: #2d5a3b; --blue: #3a6080;
+            --purple: #5a3d6b; --input-bg: #2a2218; --orange: #b06030;
+            --shadow: rgba(0,0,0,.4); --header-bg: linear-gradient(180deg,#2a2218 0%,#1e1810 100%);
+            --btn-login-bg: linear-gradient(180deg,#8b6914 0%,#5a4010 100%);
+            --vk: #0077FF;
+        }
+        .light-theme {
+            --bg: #f4e4c1; --panel: #faf3e6; --border: #c4a97a; --text: #3d2b1f;
+            --gold: #8b6914; --red: #8b1a1a; --green: #2d5a3b; --blue: #2c5f8a;
+            --purple: #5a3d6b; --input-bg: #fffef9; --orange: #a0522d;
+            --shadow: rgba(0,0,0,.15); --header-bg: linear-gradient(180deg,#faf3e6 0%,#efe0c8 100%);
+            --btn-login-bg: linear-gradient(180deg,#8b6914 0%,#6b4f10 100%);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: Georgia, Times New Roman, serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 40px 20px; transition: background 0.3s, color 0.3s; }
+        .login-container, .container { background: var(--panel); border: 2px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: 0 8px 24px var(--shadow); transition: background 0.3s, border-color 0.3s; }
+        .login-container { max-width: 460px; width: 100%; }
+        .login-header, .header { background: var(--header-bg); padding: 32px; text-align: center; border-bottom: 2px solid var(--border); }
+        .login-header .scale-icon, .header-left .scale-icon { font-size: 48px; margin-bottom: 12px; }
+        .login-header h1, .header-left h1 { font-family: Times New Roman, serif; font-size: 26px; color: var(--gold); letter-spacing: 3px; }
+        .login-header .subtitle { font-size: 13px; color: #8b7a6a; margin-top: 4px; font-style: italic; }
+        .login-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+        .login-body label, .form-group label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text); opacity: 0.8; }
+        .login-body input, .form-group input, .form-group textarea, .form-group select { background: var(--input-bg); border: 2px solid var(--border); border-radius: 2px; padding: 12px 16px; color: var(--text); font-size: 15px; font-family: Georgia, serif; width: 100%; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+        .login-body input:focus, .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--gold); }
+        .btn-login { background: var(--btn-login-bg); color: #faf3e6; border: 2px solid var(--gold); border-radius: 2px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; font-family: Times New Roman, serif; letter-spacing: 2px; text-transform: uppercase; }
+        .btn-login:disabled { background: #3d3020; color: #6b5a4a; cursor: not-allowed; }
+        .login-error { color: #d44; font-size: 13px; text-align: center; min-height: 20px; font-weight: 600; }
+        .login-footer { text-align: center; padding: 0 32px 24px; font-size: 11px; color: #6b5a4a; font-style: italic; }
+        .login-tabs { display: flex; border-bottom: 1px solid var(--border); }
+        .login-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; font-size: 12px; color: #6b5a4a; border-bottom: 3px solid transparent; user-select: none; }
+        .login-tab:hover { color: var(--text); background: var(--input-bg); }
+        .login-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+        .login-panel { display: none; }
+        .login-panel.active { display: flex; flex-direction: column; gap: 16px; }
+        .btn-vk { background: var(--vk); color: #fff; border: none; border-radius: 2px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; font-family: Georgia, serif; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-vk:hover { background: #0066dd; }
+        .btn-vk:disabled { background: #3d3020; cursor: not-allowed; }
+        .request-status { text-align: center; font-size: 13px; font-weight: 600; min-height: 20px; padding: 8px; border-radius: 2px; }
+        .request-status.success { color: #2ecc71; background: rgba(46,204,113,.1); }
+        .request-status.error { color: #e74c3c; background: rgba(231,76,60,.1); }
+        .container { max-width: 920px; width: 100%; }
+        .header { padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-left h1 { font-size: 20px; }
+        .brand { font-size: 10px; color: #6b5a4a; font-style: italic; }
+        .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { color: var(--gold); font-weight: 600; font-size: 12px; }
+        .user-role { font-size: 10px; text-transform: uppercase; color: #8b7a6a; }
+        .user-signature { font-size: 9px; color: #6b5a4a; font-style: italic; }
+        .btn-admin, .btn-logout, .btn-theme, .btn-change-password { border: 1px solid var(--border); border-radius: 2px; padding: 8px 14px; font-size: 11px; font-weight: 600; cursor: pointer; background: transparent; color: var(--text); }
+        .btn-admin { background: var(--purple); color: #faf3e6; }
+        .btn-logout { background: #2a1a1a; color: #d44; }
+        .btn-change-password { background: #2a2218; color: var(--blue); border-color: var(--blue); }
+        .btn-change-password:hover { background: var(--blue); color: #faf3e6; }
+        .btn-theme { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--panel); overflow-x: auto; }
+        .tab { flex: 1; min-width: fit-content; padding: 14px 8px; text-align: center; cursor: pointer; font-weight: 600; font-size: 11px; color: #6b5a4a; border-bottom: 3px solid transparent; user-select: none; white-space: nowrap; }
+        .tab:hover { color: var(--text); background: var(--input-bg); }
+        .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+        .tab.reject-tab.active { color: #d44; border-bottom-color: #d44; }
+        .tab.verdict-tab.active { color: #5b9bd5; border-bottom-color: #5b9bd5; }
+        .tab.review-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+        .tab-content { display: none; } .tab-content.active { display: block; }
+        .form-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; }
+        .form-row { display: flex; gap: 16px; } .form-row .form-group { flex: 1; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group textarea { min-height: 100px; }
+        .points-section { border: 2px solid var(--border); border-radius: 2px; padding: 14px; background: var(--input-bg); }
+        .points-section h3 { font-size: 13px; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+        .point-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+        .point-number { background: var(--blue); color: #faf3e6; font-weight: 700; font-size: 12px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 8px; }
+        .point-item textarea { flex: 1; background: var(--input-bg); border: 2px solid var(--border); border-radius: 2px; padding: 10px 14px; color: var(--text); font-size: 14px; font-family: Georgia, serif; resize: vertical; min-height: 60px; }
+        .btn-remove-point { background: #2a1a1a; color: #d44; border: 1px solid #5a2a2a; border-radius: 2px; width: 30px; height: 30px; cursor: pointer; font-size: 16px; flex-shrink: 0; margin-top: 8px; }
+        .btn-add-point { background: var(--input-bg); color: var(--blue); border: 2px dashed var(--border); border-radius: 2px; padding: 10px 16px; cursor: pointer; font-weight: 600; font-size: 13px; width: 100%; margin-top: 6px; }
+        .btn-row { display: flex; gap: 12px; margin-top: 4px; }
+        .btn { flex: 1; padding: 12px 20px; border: 2px solid; border-radius: 2px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: Times New Roman, serif; letter-spacing: 1px; }
+        .btn:active { transform: scale(.97); }
+        .btn-generate { background: var(--red); color: #faf3e6; border-color: #6a1a1a; }
+        .btn-reject { background: #9b2a2a; color: #faf3e6; border-color: #7a1a1a; }
+        .btn-verdict { background: var(--blue); color: #faf3e6; border-color: #1a4a6a; }
+        .btn-review { background: var(--orange); color: #faf3e6; border-color: #7a3a1a; }
+        .btn-copy, .btn-download { background: var(--green); color: #faf3e6; border-color: #1a4a2a; }
+        .btn-clear { background: var(--input-bg); color: var(--text); border-color: var(--border); }
+        .output-section { border-top: 2px solid var(--border); padding: 20px 32px 28px; }
+        .output-section h2 { font-size: 13px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+        .output-box { background: var(--bg); border: 2px solid var(--border); border-radius: 2px; padding: 20px 24px; font-family: Times New Roman, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 500px; overflow-y: auto; color: var(--text); }
+        .admin-panel { background: var(--input-bg); border: 2px solid var(--purple); border-radius: 2px; padding: 20px; margin: 20px 32px; }
+        .admin-panel h3 { color: #9b59b6; text-transform: uppercase; font-size: 14px; margin-bottom: 16px; }
+        .admin-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end; flex-wrap: wrap; }
+        .admin-row input, .admin-row select { background: var(--input-bg); border: 2px solid var(--border); border-radius: 2px; padding: 8px 12px; color: var(--text); font-size: 13px; font-family: Georgia, serif; flex: 1; min-width: 100px; }
+        .btn-add-user { background: var(--purple); color: #faf3e6; border: 2px solid #3d2b1f; border-radius: 2px; padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 12px; white-space: nowrap; }
+        .btn-add-user:disabled { background: #3d3020; cursor: not-allowed; }
+        .btn-change-pw-admin { background: var(--blue); color: #faf3e6; border: 2px solid #1a4a6a; border-radius: 2px; padding: 4px 8px; cursor: pointer; font-size: 10px; font-weight: 600; margin-left: 6px; }
+        .users-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
+        .users-table th { text-align: left; padding: 8px; color: var(--gold); text-transform: uppercase; font-size: 10px; border-bottom: 2px solid var(--border); }
+        .users-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+        .btn-del-user { background: #2a1a1a; color: #d44; border: 1px solid #5a2a2a; border-radius: 2px; padding: 4px 10px; cursor: pointer; font-size: 11px; }
+        .sync-status { font-size: 10px; color: #6b5a4a; margin-top: 8px; font-style: italic; }
+        .role-gs { color: #ffd700; } .role-zgs { color: #c0c0c0; } .role-watcher { color: #00bfff; } .role-judge { color: #8b7a6a; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--gold); color: #110d08; padding: 12px 28px; border-radius: 2px; font-weight: 600; font-size: 14px; z-index: 999; transition: transform .3s ease; border: 2px solid var(--border); }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--panel); border: 2px solid var(--border); border-radius: 4px; padding: 28px; max-width: 420px; width: 90%; box-shadow: 0 12px 40px var(--shadow); }
+        .modal h3 { color: var(--blue); margin-bottom: 20px; font-size: 16px; text-align: center; }
+        .modal .form-group { margin-bottom: 14px; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-save { flex: 1; background: var(--blue); color: #faf3e6; border: 2px solid #1a4a6a; border-radius: 2px; padding: 10px; font-weight: 600; cursor: pointer; font-family: Times New Roman, serif; }
+        .btn-cancel { flex: 1; background: var(--input-bg); color: var(--text); border: 2px solid var(--border); border-radius: 2px; padding: 10px; font-weight: 600; cursor: pointer; font-family: Times New Roman, serif; }
+        .modal-error { color: #d44; font-size: 12px; text-align: center; min-height: 18px; margin-top: 8px; }
+        @media (max-width: 600px) { .form-row { flex-direction: column; } .btn-row { flex-direction: column; } .tabs { flex-wrap: wrap; } .tab { width: 25%; } .header { flex-direction: column; } .header-right { flex-direction: column; } }
+        .support-link { color: var(--gold); text-decoration: underline; font-size: 12px; display: inline-block; margin-top: 8px; }
+        .btn-support { display: block; margin: 20px auto; padding: 12px 32px; background: #2a2218; color: var(--gold); border: 2px solid var(--gold); border-radius: 2px; cursor: pointer; font-family: Times New Roman, serif; font-size: 14px; font-weight: 600; letter-spacing: 1px; text-decoration: none; text-align: center; max-width: 280px; }
+        .btn-support:hover { background: var(--gold); color: #110d08; }
+        .light-theme .btn-support { background: #faf3e6; }
+        .light-theme .btn-support:hover { background: var(--gold); color: #faf3e6; }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginScreen">
+        <div class="login-header"><div class="scale-icon">⚖️</div><h1>DrakeCourt</h1><div class="subtitle">Суд Штата Дрейк • <span id="serverStatus">проверка...</span></div></div>
+        <div class="login-tabs"><div class="login-tab active" onclick="switchLoginTab('login')">🔑 Вход</div><div class="login-tab" onclick="switchLoginTab('request')">📝 Заявка на доступ</div></div>
+        <div class="login-panel active" id="loginPanel">
+            <div class="login-body">
+                <div class="form-group"><label>🔑 Логин</label><input type="text" id="loginInput" placeholder="Введите логин..." autocomplete="off"></div>
+                <div class="form-group"><label>🔒 Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль..." autocomplete="off"></div>
+                <div class="login-error" id="loginError"></div>
+                <button class="btn-login" id="btnLogin" onclick="login()">⚖️ Войти</button>
+            </div>
+        </div>
+        <div class="login-panel" id="requestPanel">
+            <div class="login-body">
+                <div class="form-group"><label>💙 Ссылка VK</label><input type="text" id="vkLink" placeholder="https://vk.com/id123456789" autocomplete="off"></div>
+                <div class="form-group"><label>👤 Ваш никнейм (RP)</label><input type="text" id="rpNickname" placeholder="Имя Фамилия" autocomplete="off"></div>
+                <div class="form-group"><label>🔒 Придумайте пароль</label><input type="password" id="requestPassword" placeholder="Пароль для входа..." autocomplete="off"></div>
+                <div class="form-group"><label>🔒 Повторите пароль</label><input type="password" id="requestPasswordConfirm" placeholder="Повторите пароль..." autocomplete="off"></div>
+                <div class="form-group"><label>📝 Причина запроса</label><textarea id="requestReason" placeholder="Опишите, зачем вам доступ" style="min-height:80px;"></textarea></div>
+                <div class="request-status" id="requestStatus"></div>
+                <button class="btn-vk" id="btnRequest" onclick="sendAccessRequest()">💙 Отправить заявку</button>
+            </div>
+        </div>
+        <div class="login-footer">Доступ имеют только сотрудники Суда Штата Дрейк<br><a href="https://vk.ru/danteshill" target="_blank" class="support-link">💬 Связь с ГС ЦА</a></div>
+    </div>
+
+    <div class="container" id="mainApp" style="display:none;">
+        <div class="header">
+            <div class="header-left"><div class="scale-icon">⚖️</div><div><h1>DrakeCourt</h1><div class="brand">СУД ШТАТА ДРЕЙК</div></div></div>
+            <div class="header-right">
+                <div class="user-info"><div class="user-name" id="displayName">—</div><div class="user-role" id="displayRole">—</div><div class="user-signature" id="displaySignature"></div></div>
+                <button class="btn-change-password" onclick="openChangePasswordModal()">🔒 Пароль</button>
+                <button class="btn-theme" onclick="toggleTheme()">🌓 Тема</button>
+                <button class="btn-admin" id="btnAdminPanel" style="display:none;" onclick="toggleAdmin()">👑 Доступ</button>
+                <button class="btn-logout" onclick="logout()">🚪 Выйти</button>
+            </div>
+        </div>
+        <div class="admin-panel" id="adminPanel" style="display:none;">
+            <h3>👑 Управление доступом</h3>
+            <div class="admin-row"><input type="text" id="newLogin" placeholder="Логин..."><input type="password" id="newPassword" placeholder="Пароль..."><input type="text" id="newDisplayName" placeholder="Имя..."><input type="text" id="newSignature" placeholder="Подпись..."><select id="newRole"><option value="judge">Судья</option><option value="watcher">Следящий ЦА</option><option value="zgs_ca">ЗГС ЦА</option><option value="gs_ca">ГС ЦА</option></select><button class="btn-add-user" id="btnAddUser" onclick="addUser()">➕ Добавить</button></div>
+            <button class="btn-add-user" style="background:var(--blue);margin-bottom:10px;" onclick="syncUsers()">🔄 Синхронизировать</button>
+            <table class="users-table"><thead><tr><th>Логин</th><th>Роль</th><th>Имя</th><th>Подпись</th><th>Дата</th><th>Действие</th></tr></thead><tbody id="usersTableBody"></tbody></table>
+            <div class="sync-status" id="syncStatus"></div>
+        </div>
+        <div class="tabs"><div class="tab active" onclick="switchTab('accept')">✅ Принятие</div><div class="tab review-tab" onclick="switchTab('review')">📋 На рассмотрение</div><div class="tab reject-tab" onclick="switchTab('reject')">❌ Отказ</div><div class="tab verdict-tab" onclick="switchTab('verdict')">⚡ Приговор</div></div>
+        <div class="tab-content active" id="tab-accept"><div class="form-body"><div class="form-row"><div class="form-group"><label>👤 Истец</label><input type="text" id="plaintiff" placeholder="Имя Фамилия"></div><div class="form-group"><label>👤 Ответчик</label><input type="text" id="defendant" placeholder="Через запятую"></div></div><div class="form-group"><label>📝 Суть иска</label><textarea id="claims" placeholder="Вставьте текст иска..."></textarea></div><div class="form-row"><div class="form-group"><label>📅 Дата подачи</label><input type="text" id="filingDate" placeholder="16 мая"></div><div class="form-group"><label>⏰ Время</label><input type="text" id="filingTime" placeholder="23:23"></div></div><div class="form-group"><label>📅 Дата определения</label><input type="text" id="decisionDate" placeholder="17.05.2026"></div><div class="btn-row"><button class="btn btn-generate" onclick="generateAccept()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="copyResult()">📋 Скопировать</button><button class="btn btn-download" onclick="downloadTxt()">💾 .txt</button><button class="btn btn-clear" onclick="clearAccept()">🗑️ Очистить</button></div></div></div>
+        <div class="tab-content" id="tab-review"><div class="form-body"><div class="form-row"><div class="form-group"><label>👤 Истец</label><input type="text" id="revPlaintiff" placeholder="Имя Фамилия"></div><div class="form-group"><label>👤 Ответчик</label><input type="text" id="revDefendant" placeholder="Имя Фамилия"></div></div><div class="form-group"><label>📅 Дата</label><input type="text" id="revDate" placeholder="18.05.2026"></div><div class="btn-row"><button class="btn btn-review" onclick="generateReview()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="copyResult()">📋 Скопировать</button><button class="btn btn-download" onclick="downloadTxt()">💾 .txt</button><button class="btn btn-clear" onclick="clearReview()">🗑️ Очистить</button></div></div></div>
+        <div class="tab-content" id="tab-reject"><div class="form-body"><div class="form-group"><label>👤 Истец</label><input type="text" id="rejPlaintiff" placeholder="Имя Фамилия"></div><div class="form-group"><label>❌ Причина</label><select id="rejReason" onchange="onReasonChange()"><option value="">— Выберите —</option><option value="Нарушение формы подачи искового заявления.">Нарушение формы</option><option value="Не приложены доказательства.">Нет доказательств</option><option value="Исковое заявление не относится к подсудности Суда штата Дрейк.">Не подсудно</option><option value="Присутствует ООС в исковом заявлении.">ООС</option><option value="custom">✏️ Своя причина...</option></select></div><div class="form-group" id="customReasonGroup" style="display:none;"><label>✏️ Причина</label><textarea id="rejCustomReason"></textarea></div><div class="form-group"><label>📅 Дата</label><input type="text" id="rejDecisionDate" placeholder="17.05.2026"></div><div class="btn-row"><button class="btn btn-reject" onclick="generateReject()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="copyResult()">📋 Скопировать</button><button class="btn btn-download" onclick="downloadTxt()">💾 .txt</button><button class="btn btn-clear" onclick="clearReject()">🗑️ Очистить</button></div></div></div>
+        <div class="tab-content" id="tab-verdict"><div class="form-body"><div class="points-section"><h3>📋 УСТАНОВИЛ</h3><div id="establishedPoints"><div class="point-item"><div class="point-number">1</div><textarea></textarea><button class="btn-remove-point" onclick="removePoint(this)">×</button></div></div><button class="btn-add-point" onclick="addPoint('establishedPoints')">➕ Добавить</button></div><div class="points-section"><h3>⚡ ОПРЕДЕЛИЛ</h3><div id="decidedPoints"><div class="point-item"><div class="point-number">1</div><textarea></textarea><button class="btn-remove-point" onclick="removePoint(this)">×</button></div></div><button class="btn-add-point" onclick="addPoint('decidedPoints')">➕ Добавить</button></div><div class="form-group"><label>📅 Дата</label><input type="text" id="verdictDate" placeholder="17.05.2026"></div><div class="btn-row"><button class="btn btn-verdict" onclick="generateVerdict()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="copyResult()">📋 Скопировать</button><button class="btn btn-download" onclick="downloadTxt()">💾 .txt</button><button class="btn btn-clear" onclick="clearVerdict()">🗑️ Очистить</button></div></div></div>
+        <div class="output-section"><h2>📄 Результат (BB-код)</h2><div class="output-box" id="output">Нажмите Сгенерировать...</div></div>
+        <a href="https://vk.ru/danteshill" target="_blank" class="btn-support">💬 Связь с ГС ЦА</a>
+    </div>
+
+    <div class="modal-overlay" id="changePasswordModal"><div class="modal"><h3>🔒 Сменить пароль</h3><div class="form-group"><label>Текущий пароль</label><input type="password" id="currentPassword" placeholder="Текущий пароль..."></div><div class="form-group"><label>Новый пароль</label><input type="password" id="newPasswordField" placeholder="Новый пароль..."></div><div class="form-group"><label>Повторите новый пароль</label><input type="password" id="confirmNewPassword" placeholder="Повторите..."></div><div class="modal-error" id="modalError"></div><div class="modal-buttons"><button class="btn-cancel" onclick="closeChangePasswordModal()">Отмена</button><button class="btn-save" id="btnSavePassword" onclick="changePassword()">💾 Сохранить</button></div></div></div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API="https://script.google.com/macros/s/AKfycbzmnwOPe7SHzauDwVqx9sltaZYUfRPUA7I3IBoPwI37QizH3JBKAvJfmDiVbIdaJxGt/exec";
+        const DISCORD_WEBHOOK="https://discord.com/api/webhooks/1519775552502894753/rG7GJ1qay-V07-xXm6HyZrmXUgJg5NekSvK13UmGBC4sSeojjqs16BwuzY_lW0OqN9Zs";
+        const CN="СУД ШТАТА ДРЕЙК",CA="4212 Конститьюшонал Авеню, Куинс, Сан-Фиерро, Дрейк";
+        const RN={gs_ca:'ГС ЦА',zgs_ca:'ЗГС ЦА',watcher:'Следящий ЦА',judge:'Судья'};
+        const ROLE_HIERARCHY={gs_ca:{canAdd:['gs_ca','zgs_ca','watcher','judge'],canRemove:['gs_ca','zgs_ca','watcher','judge']},zgs_ca:{canAdd:['judge'],canRemove:['watcher','judge']},watcher:{canAdd:['judge'],canRemove:['judge']},judge:{canAdd:[],canRemove:[]}};
+        let U=null,CT='accept',SO=false;
+
+        function toggleTheme(){document.body.classList.toggle('light-theme');localStorage.setItem('drake_theme',document.body.classList.contains('light-theme')?'light':'dark');}
+        (function(){if(localStorage.getItem('drake_theme')==='light')document.body.classList.add('light-theme');})();
+        function switchLoginTab(tab){document.querySelectorAll('.login-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.login-panel').forEach(p=>p.classList.remove('active'));if(tab==='login'){document.querySelector('.login-tab:nth-child(1)').classList.add('active');document.getElementById('loginPanel').classList.add('active');}else{document.querySelector('.login-tab:nth-child(2)').classList.add('active');document.getElementById('requestPanel').classList.add('active');}document.getElementById('loginError').textContent='';document.getElementById('requestStatus').textContent='';document.getElementById('requestStatus').className='request-status';}
+        function openChangePasswordModal(){document.getElementById('changePasswordModal').classList.add('active');document.getElementById('currentPassword').value='';document.getElementById('newPasswordField').value='';document.getElementById('confirmNewPassword').value='';document.getElementById('modalError').textContent='';document.getElementById('currentPassword').focus();}
+        function closeChangePasswordModal(){document.getElementById('changePasswordModal').classList.remove('active');}
+        document.getElementById('changePasswordModal').addEventListener('click',function(e){if(e.target===this)closeChangePasswordModal();});
+        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('changePasswordModal').classList.contains('active'))closeChangePasswordModal();});
+
+        async function changePassword(){
+            const cp=document.getElementById('currentPassword').value.trim(),np=document.getElementById('newPasswordField').value.trim(),npc=document.getElementById('confirmNewPassword').value.trim(),er=document.getElementById('modalError'),b=document.getElementById('btnSavePassword');
+            er.textContent='';if(!cp||!np||!npc){er.textContent='⚠️ Заполните все поля';return;}if(np.length<3){er.textContent='⚠️ Пароль не менее 3 символов';return;}if(np!==npc){er.textContent='⚠️ Пароли не совпадают';return;}
+            b.disabled=true;b.textContent='⏳...';
+            try{let r=await fetch(API+'?action=changePassword&login='+encodeURIComponent(U.login)+'&oldPassword='+encodeURIComponent(cp)+'&newPassword='+encodeURIComponent(np)).then(r=>r.json());if(r.success){let sd=JSON.parse(localStorage.getItem('drake_session')||'{}');sd.pass=np;localStorage.setItem('drake_session',JSON.stringify(sd));ST('✅ Пароль изменён');closeChangePasswordModal();}else er.textContent='❌ '+(r.error||'Ошибка');}
+            catch(e){er.textContent='❌ Ошибка соединения';}
+            b.disabled=false;b.textContent='💾 Сохранить';
+        }
+
+        async function CS(){let e=document.getElementById('serverStatus');e.innerHTML='🟡 проверка...';try{await fetch(API).then(r=>r.json());SO=true;e.innerHTML='🟢 Онлайн';}catch{SO=false;e.innerHTML='🔴 Сервер недоступен';}}
+
+        async function sendAccessRequest(){
+            const vl=document.getElementById('vkLink').value.trim(),rn=document.getElementById('rpNickname').value.trim(),rp=document.getElementById('requestPassword').value.trim(),rpc=document.getElementById('requestPasswordConfirm').value.trim(),rr=document.getElementById('requestReason').value.trim()||'Не указана',se=document.getElementById('requestStatus'),b=document.getElementById('btnRequest');
+            if(!vl||!rn||!rp||!rpc){se.textContent='⚠️ Заполните все поля';se.className='request-status error';return;}
+            if(!vl.match(/vk\.(com|ru)\//)){se.textContent='⚠️ Введите корректную ссылку VK';se.className='request-status error';return;}
+            if(rp.length<3){se.textContent='⚠️ Пароль не менее 3 символов';se.className='request-status error';return;}
+            if(rp!==rpc){se.textContent='⚠️ Пароли не совпадают';se.className='request-status error';return;}
+            b.disabled=true;b.textContent='⏳...';se.textContent='';se.className='request-status';
+            const n=new Date(),ds=n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),ts=n.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+            const loginSafe=rn.replace(/\s/g,'_');
+            const approveJudge=API+'?action=approveRequest&vk='+encodeURIComponent(vl)+'&login='+encodeURIComponent(loginSafe)+'&password='+encodeURIComponent(rp)+'&role=judge';
+            const approveWatcher=API+'?action=approveRequest&vk='+encodeURIComponent(vl)+'&login='+encodeURIComponent(loginSafe)+'&password='+encodeURIComponent(rp)+'&role=watcher';
+            const approveZGS=API+'?action=approveRequest&vk='+encodeURIComponent(vl)+'&login='+encodeURIComponent(loginSafe)+'&password='+encodeURIComponent(rp)+'&role=zgs_ca';
+            const rejectUrl=API+'?action=rejectRequest&login='+encodeURIComponent(loginSafe);
+            try{
+                let r=await fetch(DISCORD_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:'🔔 **Новая заявка!**\nВыберите роль:',embeds:[{title:'📝 Заявка | DrakeCourt',color:0x0077FF,timestamp:n.toISOString(),fields:[{name:'💙 VK',value:vl,inline:false},{name:'🎮 Ник',value:rn,inline:true},{name:'🔒 Пароль',value:'||'+rp+'||',inline:true},{name:'📅 Дата',value:`${ds} ${ts}`,inline:true},{name:'📝 Причина',value:rr}],footer:{text:'Нажмите на кнопку ниже'}}],components:[{type:1,components:[{type:2,style:3,label:'⚖️ Судья',url:approveJudge},{type:2,style:1,label:'👁️ Следящий',url:approveWatcher},{type:2,style:1,label:'⭐ ЗГС ЦА',url:approveZGS},{type:2,style:4,label:'❌ Отказать',url:rejectUrl}]}]})});
+                if(r.ok){se.textContent='✅ Заявка отправлена!';se.className='request-status success';document.getElementById('vkLink').value='';document.getElementById('rpNickname').value='';document.getElementById('requestPassword').value='';document.getElementById('requestPasswordConfirm').value='';document.getElementById('requestReason').value='';}
+                else throw new Error();
+            }catch(e){se.textContent='❌ Ошибка отправки';se.className='request-status error';}
+            b.disabled=false;b.textContent='💙 Отправить заявку';
+        }
+
+        async function login(){let l=document.getElementById('loginInput').value.trim(),p=document.getElementById('passwordInput').value.trim(),er=document.getElementById('loginError'),b=document.getElementById('btnLogin');if(!l||!p){er.textContent='Введите данные';return;}b.disabled=true;b.textContent='⏳...';er.textContent='';try{let r=await fetch(API+'?action=login&login='+encodeURIComponent(l)+'&password='+encodeURIComponent(p)).then(r=>r.json());if(r.success){U=r.user;localStorage.setItem('drake_session',JSON.stringify({login:U.login,role:U.role,pass:p}));SM();}else{er.textContent='⛔ Доступ запрещён';}}catch(e){er.textContent='❌ Сервер недоступен';}b.disabled=false;b.textContent='⚖️ Войти';}
+        function logout(){U=null;localStorage.removeItem('drake_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').style.display='';}
+        function SM(){document.getElementById('loginScreen').style.display='none';document.getElementById('mainApp').style.display='';document.getElementById('displayName').textContent=U.displayName||U.login.replace(/_/g,' ');document.getElementById('displayRole').textContent=RN[U.role]||U.role;document.getElementById('displaySignature').textContent=U.signature?'✍️ '+U.signature:'';document.getElementById('btnAdminPanel').style.display=(U.role!=='judge')?'':'none';if(U.role!=='judge'){SU();updateNewRoleSelect();}}
+        function updateNewRoleSelect(){const sel=document.getElementById('newRole'),h=ROLE_HIERARCHY[U.role];sel.innerHTML='';if(h&&h.canAdd){h.canAdd.forEach(role=>{const opt=document.createElement('option');opt.value=role;opt.textContent=RN[role]||role;sel.appendChild(opt);});}}
+        function canRemoveRole(tr){if(U.role==='gs_ca')return true;if(tr==='gs_ca')return false;const h=ROLE_HIERARCHY[U.role];return h&&h.canRemove&&h.canRemove.includes(tr);}
+        function canAddRole(tr){if(U.role==='gs_ca')return true;const h=ROLE_HIERARCHY[U.role];return h&&h.canAdd&&h.canAdd.includes(tr);}
+        function canDeleteUser(tl,tr){if(tl===U.login)return false;if(tl==='Richard_Torenno')return false;return canRemoveRole(tr);}
+        function canChangePW(tr){if(U.role==='gs_ca')return true;if(U.role==='zgs_ca')return canRemoveRole(tr);if(U.role==='watcher')return tr==='judge';return false;}
+        function toggleAdmin(){let p=document.getElementById('adminPanel');p.style.display=p.style.display==='none'?'block':'none';}
+
+        async function addUser(){let l=document.getElementById('newLogin').value.trim(),p=document.getElementById('newPassword').value.trim(),n=document.getElementById('newDisplayName').value.trim(),s=document.getElementById('newSignature').value.trim(),r=document.getElementById('newRole').value,b=document.getElementById('btnAddUser');if(!l||!p){ST('⚠️ Заполните','#8b6d1a');return;}if(!canAddRole(r)){ST('⛔ Недостаточно прав','#8b1a1a');return;}let ss=JSON.parse(localStorage.getItem('drake_session')||'{}');b.disabled=true;b.textContent='⏳...';try{let u=API+'?action=addUser&adminLogin='+encodeURIComponent(U.login)+'&adminPassword='+encodeURIComponent(ss.pass||'')+'&newLogin='+encodeURIComponent(l)+'&newPassword='+encodeURIComponent(p)+'&newRole='+encodeURIComponent(r)+'&displayName='+encodeURIComponent(n)+'&signature='+encodeURIComponent(s);let d=await fetch(u).then(r=>r.json());if(d.success){ST('✅ '+l+' добавлен');document.getElementById('newLogin').value='';document.getElementById('newPassword').value='';SU();}else ST('❌ '+(d.error||'Ошибка'),'#8b1a1a');}catch(e){ST('❌ Ошибка соединения','#8b1a1a');}b.disabled=false;b.textContent='➕ Добавить';}
+        async function DU(login,tr){if(!canRemoveRole(tr)){ST('⛔ Недостаточно прав','#8b1a1a');return;}if(!confirm('Снять '+login.replace(/_/g,' ')+' ('+RN[tr]+')?'))return;let s=JSON.parse(localStorage.getItem('drake_session')||'{}');try{let r=await fetch(API+'?action=deleteUser&adminLogin='+encodeURIComponent(U.login)+'&adminPassword='+encodeURIComponent(s.pass||'')+'&userToDelete='+encodeURIComponent(login)).then(r=>r.json());if(r.success){ST('🗑️ Снят');SU();}else ST('❌ '+(r.error||'Ошибка'),'#8b1a1a');}catch(e){ST('❌ Ошибка соединения','#8b1a1a');}}
+        async function changeUserPassword(login,tr){if(!canChangePW(tr)){ST('⛔ Недостаточно прав','#8b1a1a');return;}const np=prompt('Новый пароль для '+login.replace(/_/g,' ')+':');if(!np||np.length<3){if(np)ST('⚠️ Не менее 3 символов','#8b6d1a');return;}let s=JSON.parse(localStorage.getItem('drake_session')||'{}');try{let r=await fetch(API+'?action=adminChangePassword&adminLogin='+encodeURIComponent(U.login)+'&adminPassword='+encodeURIComponent(s.pass||'')+'&targetLogin='+encodeURIComponent(login)+'&newPassword='+encodeURIComponent(np)).then(r=>r.json());if(r.success){ST('✅ Пароль изменён');SU();}else ST('❌ '+(r.error||'Ошибка'),'#8b1a1a');}catch(e){ST('❌ Ошибка соединения','#8b1a1a');}}
+
+        async function SU(){if(!SO||!U||U.role==='judge')return;document.getElementById('syncStatus').textContent='Синхронизация...';try{let r=await fetch(API+'?action=getUsers').then(r=>r.json());if(r.users){let t=document.getElementById('usersTableBody');t.innerHTML='';for(let l in r.users){let u=r.users[l];let canDel=canDeleteUser(l,u.role),canPw=canChangePW(u.role);let rc='';if(u.role==='gs_ca')rc='role-gs';else if(u.role==='zgs_ca')rc='role-zgs';else if(u.role==='watcher')rc='role-watcher';else rc='role-judge';let actions='';if(canDel)actions+=`<button class="btn-del-user" onclick="DU('${l}','${u.role}')">✕ Снять</button> `;else if(l===U.login)actions+='🔒 Вы ';else if(l==='Richard_Torenno')actions+='👑 ';else actions+='🔒 ';if(canPw)actions+=`<button class="btn-change-pw-admin" onclick="changeUserPassword('${l}','${u.role}')">🔑</button>`;t.innerHTML+=`<tr><td>${l.replace(/_/g,' ')}</td><td class="${rc}"><strong>${RN[u.role]||u.role}</strong></td><td>${u.displayName||'—'}</td><td>${u.signature||'—'}</td><td>${u.added||'—'}</td><td>${actions}</td></tr>`;}document.getElementById('syncStatus').textContent='✅ '+Object.keys(r.users).length+' чел.';}}catch(e){document.getElementById('syncStatus').textContent='❌ Ошибка';}}
+
+        function switchTab(t){CT=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));if(t==='accept'){document.querySelector('.tab:nth-child(1)').classList.add('active');document.getElementById('tab-accept').classList.add('active');}else if(t==='review'){document.querySelector('.tab:nth-child(2)').classList.add('active');document.getElementById('tab-review').classList.add('active');}else if(t==='reject'){document.querySelector('.tab:nth-child(3)').classList.add('active');document.getElementById('tab-reject').classList.add('active');}else{document.querySelector('.tab:nth-child(4)').classList.add('active');document.getElementById('tab-verdict').classList.add('active');}}
+        function onReasonChange(){document.getElementById('customReasonGroup').style.display=document.getElementById('rejReason').value==='custom'?'flex':'none';}
+        function addPoint(id){let c=document.getElementById(id),n=c.querySelectorAll('.point-item').length+1,d=document.createElement('div');d.className='point-item';d.innerHTML=`<div class="point-number">${n}</div><textarea></textarea><button class="btn-remove-point" onclick="removePoint(this)">×</button>`;c.appendChild(d);setTimeout(()=>d.querySelector('textarea').focus(),100);}
+        function removePoint(b){let c=b.closest('.points-section').querySelector('div[id]');if(c.querySelectorAll('.point-item').length<=1){ST('⚠️ Минимум 1','#8b6d1a');return;}b.closest('.point-item').remove();c.querySelectorAll('.point-item').forEach((p,i)=>p.querySelector('.point-number').textContent=i+1);}
+        function getPoints(id){return Array.from(document.getElementById(id).querySelectorAll('textarea')).map(t=>t.value.trim()).filter(v=>v);}
+        function GN(){return U?.displayName||'Ричард Торенно';}
+        function GS(){return U?.signature||'R.Torenno';}
+
+        function GA(){if(!U){ST('⚠️ Войдите','#8b1a1a');return;}let n=new Date(),p=document.getElementById('plaintiff').value.trim()||'Истец',dr=document.getElementById('defendant').value.trim(),ds=dr?dr.split(',').map(d=>d.trim()).filter(d=>d):['Ответчик'],dt=ds.join(' и '),c=document.getElementById('claims').value.trim()||'Суть иска...',fd=document.getElementById('filingDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),ft=document.getElementById('filingTime').value.trim()||n.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dd=document.getElementById('decisionDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),jn=GN(),js=GS();let p3=ds.length>1?ds.map((d,i)=>`${i+3}. Обязать ${d} предоставить объяснения и видео с боди-камеры в течение 24 часов.`).join('\n'):`3. Обязать ${dt} предоставить объяснения и видео с боди-камеры в течение 24 часов.`;let p4=ds.length>1?(ds.length+3):4,p5=ds.length>1?(ds.length+4):5;document.getElementById('output').textContent=`[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]${CN}[/B]\n${CA}.[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л Е Н И Е[/SIZE]\nо принятии искового заявления[/B]\nСудья штата Дрейк ${jn} рассмотрев вопрос о принятии к производству искового заявления гражданина ${p} против ${dt}\n\n[B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]1. Поступившее исковое обращение от ${fd} ${ft} от гражданина ${p}, в котором он утверждает, что ${c}[/FONT]\n\n[CENTER][FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]1. Принять исковое обращение гражданина ${p}.\n2. Назначить судебное разбирательство.\n${p3}\n${p4}. Разъяснить ответственность по Статье 27.1 УК Штата Дрейк.\n${p5}. Направить копию сторонам.[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n[CENTER]\n[/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\n${jn}\nДата:${dd}\nПодпись:${js}[/FONT][/RIGHT]`;ST('✅ Сгенерировано');}
+        function GR(){if(!U){ST('⚠️ Войдите','#8b1a1a');return;}let n=new Date(),p=document.getElementById('revPlaintiff').value.trim()||'Истец',d=document.getElementById('revDefendant').value.trim()||'Ответчик',dd=document.getElementById('revDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),jn=GN(),js=GS();document.getElementById('output').textContent=`[CENTER]\n[FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n[B]${CN}[/B]\n${CA}.\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[B][SIZE=5]О П Р Е Д Е Л Е Н И Е\n[FONT=times new roman]Об начале рассмотрения искового заявления[/FONT][/SIZE][/B]\n\nСудья штата Дрейк ${jn} рассматривает вопрос о принятии к производству искового заявления гражданина ${p} против ${d}.\nОжидайте в течении 6-24 часов.[/FONT][/CENTER]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[RIGHT][FONT=times new roman]Судья штата Дрейк\n${jn}\nДата:${dd}\nПодпись:${js}[/FONT][/RIGHT]`;ST('✅ Сгенерировано');}
+        function GRe(){if(!U){ST('⚠️ Войдите','#8b1a1a');return;}let n=new Date(),p=document.getElementById('rejPlaintiff').value.trim()||'Имя',r=document.getElementById('rejReason').value==='custom'?document.getElementById('rejCustomReason').value.trim()||'Причина':document.getElementById('rejReason').value||'Причина',dd=document.getElementById('rejDecisionDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),jn=GN(),js=GS();document.getElementById('output').textContent=`[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]${CN}[/B]\n${CA}.[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л Е Н И Е\nоб отказе в принятии искового заявления[/SIZE][/B]\nСудья штата Дрейк ${jn} рассмотрев вопрос.\n\n[B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B]\n[SIZE=4]Суд установил нарушение.\n[SPOILER=Причина отказа]${r}[/SPOILER][/SIZE]\n\n[B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT][/CENTER]\n[FONT=times new roman][SIZE=4]1. В принятии заявления гражданина ${p} отказать.\n2. Обжалование в течении 72 часов.[/SIZE][/FONT]\n\n[CENTER][IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG][/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\n${jn}\nДата:${dd}\nПодпись:${js}[/FONT][/RIGHT]`;ST('✅ Сгенерировано');}
+        function GV(){if(!U){ST('⚠️ Войдите','#8b1a1a');return;}let n=new Date(),ep=getPoints('establishedPoints'),dp=getPoints('decidedPoints'),vd=document.getElementById('verdictDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),jn=GN(),js=GS();document.getElementById('output').textContent=`[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]${CN}[/B]\n${CA}.[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]${ep.length?ep.map((p,i)=>`${i+1}. ${p}`).join('\n'):'1. ...'}[/FONT]\n\n[CENTER][FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]${dp.length?dp.map((p,i)=>`${i+1}. ${p}`).join('\n'):'1. ...'}[/FONT]\n\n[CENTER][IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG][/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\n${jn}\nДата:${vd}\nПодпись:${js}[/FONT][/RIGHT]`;ST('✅ Сгенерировано');}
+
+        function generateAccept(){GA();}
+        function generateReview(){GR();}
+        function generateReject(){GRe();}
+        function generateVerdict(){GV();}
+
+        function copyResult(){let t=document.getElementById('output').textContent;if(t.includes('Нажмите')){ST('⚠️ Сначала сгенерируйте','#8b6d1a');return;}navigator.clipboard?navigator.clipboard.writeText(t).then(()=>ST('✅ Скопировано')):(()=>{let a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();document.execCommand('copy');ST('✅ Скопировано');document.body.removeChild(a);})();}
+        function downloadTxt(){let t=document.getElementById('output').textContent;if(t.includes('Нажмите')){ST('⚠️ Сначала сгенерируйте','#8b6d1a');return;}let b=new Blob([t],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Определение_DrakeCourt.txt';a.click();ST('✅ Скачан .txt');}
+        function clearAccept(){['plaintiff','defendant','claims','filingDate','filingTime','decisionDate'].forEach(id=>document.getElementById(id).value='');document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function clearReview(){['revPlaintiff','revDefendant','revDate'].forEach(id=>document.getElementById(id).value='');document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function clearReject(){['rejPlaintiff','rejCustomReason','rejDecisionDate'].forEach(id=>document.getElementById(id).value='');document.getElementById('rejReason').selectedIndex=0;document.getElementById('customReasonGroup').style.display='none';document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function clearVerdict(){['establishedPoints','decidedPoints'].forEach(id=>{let c=document.getElementById(id);c.querySelectorAll('.point-item').forEach((p,i)=>{if(i===0)p.querySelector('textarea').value='';else p.remove();});});document.getElementById('verdictDate').value='';document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function ST(msg,bg='#c9a040'){let t=document.getElementById('toast');t.textContent=msg;t.style.background=bg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500);}
+
+        document.addEventListener('keydown',function(e){if(!U)return;if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();CT==='accept'?GA():CT==='review'?GR():CT==='reject'?GRe():GV();}if(e.ctrlKey&&e.shiftKey&&e.key==='C'){e.preventDefault();copyResult();}if(e.ctrlKey&&e.key==='1'){e.preventDefault();switchTab('accept');}if(e.ctrlKey&&e.key==='2'){e.preventDefault();switchTab('review');}if(e.ctrlKey&&e.key==='3'){e.preventDefault();switchTab('reject');}if(e.ctrlKey&&e.key==='4'){e.preventDefault();switchTab('verdict');}});
+        document.getElementById('passwordInput').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+        document.getElementById('loginInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('passwordInput').focus();});
+
+        (async function(){await CS();if(!SO)return;try{let s=JSON.parse(localStorage.getItem('drake_session'));if(s){let r=await fetch(API+'?action=login&login='+encodeURIComponent(s.login)+'&password='+encodeURIComponent(s.pass||'')).then(r=>r.json());if(r.success){U=r.user;SM();}}}catch(e){}})();
+    </script>
+</body>
+</html>
